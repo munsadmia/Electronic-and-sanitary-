@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মালামাল এস্টিমেটর</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Hind Siliguri', 'Tiro Bangla', sans-serif;
+        }
+        .tab-active {
+            background-color: #2563eb !important;
+            color: white !important;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                display: block !important;
+                position: absolute;
+                left: 0; top: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            .print-only { display: block !important; }
+            .no-print { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
+            table { border-collapse: collapse; width: 100%; }
+            th, td { border: 1px solid #000 !important; padding: 8px; }
+            thead { display: table-header-group; }
+            tr { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white shadow-lg sticky top-0 z-50 no-print">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-toolbox text-3xl text-blue-200"></i>
+                <div>
+                    <h1 class="text-2xl font-bold">মালামাল এস্টিমেটর</h1>
+                    <p class="text-xs text-blue-200">ইলেকট্রনিক ও স্যানিটারি সলিউশন</p>
+                </div>
+            </div>
+            <div class="relative w-full md:w-96">
+                <input type="text" id="searchInput" onkeyup="filterProducts()" placeholder="মালামালের নাম দিয়ে খুঁজুন..." 
+                       class="w-full pl-10 pr-4 py-2 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white shadow-inner">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Tabs -->
+    <div class="container mx-auto px-4 pt-6 no-print">
+        <div class="bg-white rounded-xl shadow-md p-2 flex gap-2 max-w-2xl mx-auto">
+            <button id="tabSanitary" onclick="switchMainTab('sanitary')" 
+                    class="flex-1 py-3 px-4 rounded-lg font-bold text-sm md:text-base transition flex items-center justify-center gap-2 tab-active">
+                <i class="fa-solid fa-faucet-drip"></i> স্যানিটারি
+            </button>
+            <button id="tabElectronic" onclick="switchMainTab('electronic')" 
+                    class="flex-1 py-3 px-4 rounded-lg font-bold text-sm md:text-base transition flex items-center justify-center gap-2 bg-gray-100 text-gray-700 hover:bg-gray-200">
+                <i class="fa-solid fa-bolt"></i> ইলেকট্রনিক
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Side: Product List -->
+        <div class="lg:col-span-2 space-y-6 no-print">
+            <!-- স্যানিটারি Category Filter -->
+            <div id="categoryFilterSanitary" class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-2">
+                <button onclick="filterCategory('all')" class="cat-btn active bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition">সবগুলো</button>
+                <button onclick="filterCategory('৩/৪ থ্রেড')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">৩/৪ থ্রেড</button>
+                <button onclick="filterCategory('১ ইঞ্চি থ্রেড')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">১" থ্রেড</button>
+                <button onclick="filterCategory('শোয়া ইঞ্চি থ্রেড')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">শোয়া ইঞ্চি</button>
+                <button onclick="filterCategory('দের ইঞ্চি থ্রেড')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">দেড় ইঞ্চি</button>
+                <button onclick="filterCategory('২&quot; থ্রেড')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">২" থ্রেড</button>
+                <button onclick="filterCategory('হাফ ইঞ্চি থ্রেড')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">হাফ ইঞ্চি</button>
+                <button onclick="filterCategory('৩/৪ Cpvc')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">৩/৪ CPVC</button>
+                <button onclick="filterCategory('৩/৪ PPR')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">৩/৪ PPR</button>
+                <button onclick="filterCategory('৪&quot;')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">৪"</button>
+                <button onclick="filterCategory('৬&quot;')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">৬"</button>
+                <button onclick="filterCategory('ফিনিশিং')" class="cat-btn bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">ফিনিশিং</button>
+            </div>
+
+            <!-- ইলেকট্রনিক Category Filter -->
+            <div id="categoryFilterElectronic" class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-wrap gap-2" style="display:none;">
+                <button onclick="filterCategory('all')" class="cat-btn-e active bg-blue-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition">সবগুলো</button>
+                <button onclick="filterCategory('কপার তার')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">কপার তার</button>
+                <button onclick="filterCategory('পাইপ ও কন্ডুইট')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">পাইপ ও কন্ডুইট</button>
+                <button onclick="filterCategory('বক্স ও ক্ল্যাম্প')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">বক্স ও ক্ল্যাম্প</button>
+                <button onclick="filterCategory('গ্যাং বক্স')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">গ্যাং বক্স</button>
+                <button onclick="filterCategory('সুইচ ও সকেট')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">সুইচ ও সকেট</button>
+                <button onclick="filterCategory('ডিস্ট্রিবিউশন ও প্রটেকশন')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">ডিস্ট্রিবিউশন</button>
+                <button onclick="filterCategory('লাইট ও ফ্যান')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">লাইট ও ফ্যান</button>
+                <button onclick="filterCategory('আর্থিং')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">আর্থিং</button>
+                <button onclick="filterCategory('সরঞ্জাম')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">সরঞ্জাম</button>
+                <button onclick="filterCategory('নেটওয়ার্ক ও কমিউনিকেশন')" class="cat-btn-e bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">নেটওয়ার্ক</button>
+            </div>
+
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Right Side: Summary & Custom Add -->
+        <div class="lg:col-span-1 no-print">
+            <div class="space-y-4 sticky top-24">
+                
+                <!-- Summary Box -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                    <div class="flex justify-between items-center border-b pb-4 mb-4">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-blue-600"></i> হিসাব তালিকা
+                        </h2>
+                        <span id="totalItemsCount" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">০ টি আইটেম</span>
+                    </div>
+
+                    <div id="summaryList" class="max-h-[40vh] overflow-y-auto space-y-3 pr-1">
+                        <div class="text-center py-8 text-gray-400">
+                            <i class="fa-solid fa-box-open text-4xl mb-2"></i>
+                            <p>এখনো কোনো মালামাল যুক্ত করা হয়নি।</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 border-t pt-4 space-y-2">
+                        <button onclick="window.print()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition shadow">
+                            <i class="fa-solid fa-print"></i> প্রিন্ট / PDF
+                        </button>
+                        <button onclick="clearAll()" class="w-full bg-gray-100 hover:bg-red-50 text-gray-600 hover:text-red-600 font-medium py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition border border-gray-200">
+                            <i class="fa-solid fa-trash-can"></i> সব মুছে ফেলুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Add Box (নিজের ইচ্ছামত লেখার জায়গা) -->
+                <div class="bg-yellow-50 rounded-xl shadow-md p-5 border-2 border-dashed border-yellow-400">
+                    <h3 class="font-bold text-yellow-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square"></i> নিজের ইচ্ছামতো যোগ করুন
+                    </h3>
+                    <div class="space-y-3">
+                        <input type="text" id="customName" placeholder="মালামালের নাম লিখুন..." 
+                               class="w-full px-3 py-2 border border-yellow-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:outline-none bg-white">
+                        <div class="flex gap-2">
+                            <select id="customUnit" class="w-1/2 px-2 py-2 border border-yellow-300 rounded-lg text-sm focus:ring-2 focus:ring-yellow-500 focus:outline-none bg-white">
+                                <option value="পিস">পিস</option>
+                                <option value="টি">টি</option>
+                                <option value="ফুট">ফুট</option>
+                                <option value="মিটার">মিটার</option>
+                                <option value="রোল">রোল</option>
+                                <option value="কেজি">কেজি</option>
+                                <option value="প্যাকেট">প্যাকেট</option>
+                                <option value="বক্স">বক্স</option>
+                            </select>
+                            <input type="number" id="customQty" placeholder="পরিমাণ" value="1" min="1"
+                                   class="w-1/2 px-3 py-2 border border-yellow-300 rounded-lg text-sm text-center focus:ring-2 focus:ring-yellow-500 focus:outline-none bg-white">
+                        </div>
+                        <button onclick="addCustomProduct()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition shadow">
+                            <i class="fa-solid fa-plus"></i> তালিকায় যোগ করুন
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Area -->
+    <div id="printArea">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-900" id="printTitle">স্যানিটারি মালামালের কাজের তালিকা</h1>
+            <p class="text-sm text-gray-600" id="printSubtitle">প্রস্তুতকারী: স্যানিটারি ইঞ্জিনিয়ার</p>
+            <p class="text-xs text-gray-500 mt-1">তারিখ: <span id="printDate"></span></p>
+        </div>
+        <table class="w-full border-collapse border border-gray-300 text-left">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="border border-gray-300 px-4 py-2 text-center w-16">নং</th>
+                    <th class="border border-gray-300 px-4 py-2">মালামালের বিবরণ</th>
+                    <th class="border border-gray-300 px-4 py-2 text-center w-28">পরিমাণ</th>
+                </tr>
+            </thead>
+            <tbody id="printTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // ==================== স্যানিটারি মালামাল ====================
+        const sanitaryProducts = [
+            { id: "1", name: "৩/৪ পাইব", cat: "৩/৪ থ্রেড" },
+            { id: "2", name: "৩/৪ এলবো", cat: "৩/৪ থ্রেড" },
+            { id: "3", name: "৩/৪ টি", cat: "৩/৪ থ্রেড" },
+            { id: "4", name: "৩/৪ S নিফল", cat: "৩/৪ থ্রেড" },
+            { id: "5", name: "৩/৪ ইউনিয়ন", cat: "৩/৪ থ্রেড" },
+            { id: "6", name: "৩/৪ সকেট", cat: "৩/৪ থ্রেড" },
+            { id: "7", name: "৩/৪ গেইডবল-পিতলের", cat: "৩/৪ থ্রেড" },
+            { id: "8", name: "৩/৪ প্লাগ", cat: "৩/৪ থ্রেড" },
+            { id: "9", name: "৩/৪ কনসেল এস্টকর্ক", cat: "৩/৪ থ্রেড" },
+            { id: "10", name: "৩/৪ অপ সাইড", cat: "৩/৪ থ্রেড" },
+            { id: "11", name: "৩/৪ ক্রস T", cat: "৩/৪ থ্রেড" },
+            { id: "12", name: "৩/৪ ক্লাম", cat: "৩/৪ থ্রেড" },
+            { id: "13", name: "৩/৪ চেকবল", cat: "৩/৪ থ্রেড" },
+            { id: "14", name: "৩/৪ G.I. এলবো", cat: "৩/৪ থ্রেড" },
+            { id: "15", name: "৩/৪ G.I. টি", cat: "৩/৪ থ্রেড" },
+            { id: "16", name: "৩/৪ G.I. S নিফল", cat: "৩/৪ থ্রেড" },
+            { id: "17", name: "৩/৪ G.I. ইউনিয়ন", cat: "৩/৪ থ্রেড" },
+            { id: "18", name: "৩/৪ G.I. সকেট", cat: "৩/৪ থ্রেড" },
+            { id: "19", name: "৩/৪ G.I. প্লাগ", cat: "৩/৪ থ্রেড" },
+            { id: "20", name: "৩/৪ G.I. শর্টপিজ", cat: "৩/৪ থ্রেড" },
+            { id: "21", name: "৩/৪ হাফ ইঞ্চি G.I. টি", cat: "৩/৪ থ্রেড" },
+            { id: "22", name: "৩/৪ হাফ ইঞ্চি এলবো", cat: "৩/৪ থ্রেড" },
+            { id: "23", name: "৩/৪ হাফ ইঞ্চি টি", cat: "৩/৪ থ্রেড" },
+            { id: "24", name: "৩/৪ হাফ ইঞ্চি সকেট", cat: "৩/৪ থ্রেড" },
+            { id: "25", name: "৩/৪ PVC টাংকি পিটিংস", cat: "৩/৪ থ্রেড" },
+            { id: "26", name: "হাফ ইঞ্চি প্লাগ", cat: "৩/৪ থ্রেড" },
+            { id: "27", name: "৩/৪ গেইডবল প্লাস্টিকের", cat: "৩/৪ থ্রেড" },
+            { id: "28", name: "২৫ m.m. ক্লাম", cat: "৩/৪ থ্রেড" },
+            { id: "29", name: "টেপলন টেপ", cat: "৩/৪ থ্রেড" },
+            { id: "30", name: "ওয়াল কাটার ব্লেট", cat: "৩/৪ থ্রেড" },
+            { id: "31", name: "রট কাটার ব্লেট", cat: "৩/৪ থ্রেড" },
+            { id: "32", name: "ডাবল আরি ব্লেট", cat: "৩/৪ থ্রেড" },
+            { id: "33", name: "হেলদি বিট ৬.৫", cat: "৩/৪ থ্রেড" },
+            { id: "34", name: "হেলদি বিট ৪ সুতা ১২", cat: "৩/৪ থ্রেড" },
+            { id: "35", name: "৩/৪ হাফ ইঞ্চি G.I. এলবো", cat: "৩/৪ থ্রেড" },
+            { id: "36", name: "৩/৪ হাফ ইঞ্চি G.I. সকেট", cat: "৩/৪ থ্রেড" },
+            { id: "37", name: "৩/৪ হাফ ইঞ্চি G.I. বুশ", cat: "৩/৪ থ্রেড" },
+            { id: "38", name: "৩/৪ G.I. ক্রসটি", cat: "৩/৪ থ্রেড" },
+            { id: "39", name: "৩/৪ G.I. অপসাইড", cat: "৩/৪ থ্রেড" },
+            { id: "40", name: "১ পাইপ", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "41", name: "১ এলবো", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "42", name: "১ টি", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "43", name: "১ এস নিফল", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "44", name: "১ ইউনিয়ন", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "45", name: "১ গেইডবল পিতলের", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "46", name: "১ গেইডবল প্লাস্টিকের", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "47", name: "১ সকেট", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "48", name: "১ প্লাগ", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "49", name: "১ ক্রসটি", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "50", name: "১ কনসেল এস্টকর্ক", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "51", name: "১ ক্লাম", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "52", name: "১ S.S. স্ক্রুব", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "53", name: "১ ৩/৪ টি", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "54", name: "১ ৩/৪ এলবো", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "55", name: "১ ৩/৪ সকেট", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "56", name: "১ ৩/৪ বুশ", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "57", name: "১ হাফ টি (B)", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "58", name: "১ হাফ ইঞ্চি এলবো", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "59", name: "১ হাফ ইঞ্চি সকেট", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "60", name: "১ হাফ ইঞ্চি বুশ", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "61", name: "১ G.I. এলবো", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "62", name: "১ G.I. টি", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "63", name: "১ G.I. S নিফল", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "64", name: "১ G.I. ইউনিয়ন", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "65", name: "১ G.I. সকেট", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "66", name: "১ G.I. প্লাগ", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "67", name: "১ ৩/৪ G.I. বুশ", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "68", name: "১ ৩/৪ G.I. সকেট", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "69", name: "১ ৩/৪ G.I. টি", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "70", name: "১ ৩/৪ G.I. এলবো", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "71", name: "১ PVC টাংকি পিটিংস", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "72", name: "টেপলন টেপ ১", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "73", name: "টাংকি", cat: "১ ইঞ্চি থ্রেড" },
+            { id: "74", name: "শোয়া ইঞ্চি পাইপ", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "75", name: "শোয়া ইঞ্চি এলবো", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "76", name: "শোয়া ইঞ্চি টি", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "77", name: "শোয়া ইঞ্চি এস নিফল", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "78", name: "শোয়া ইঞ্চি ইউনিয়ন", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "79", name: "শোয়া ইঞ্চি গেইডবল পিতলের", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "80", name: "শোয়া ইঞ্চি গেইডবল প্লাস্টিক", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "81", name: "শোয়া ইঞ্চি সকেট", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "82", name: "শোয়া ইঞ্চি প্লাগ", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "83", name: "শোয়া ইঞ্চি ক্লাম", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "84", name: "শোয়া ইঞ্চি S.S. স্ক্রুব", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "85", name: "শোয়া ইঞ্চি PVC টাংকি", cat: "শোয়া ইঞ্চি থ্রেড" },
+            { id: "86", name: "শোয়া ইঞ্চি G.I. এলবো", cat
